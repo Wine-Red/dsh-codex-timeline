@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-// Run against an isolated profile with a real, persisted multi-turn session.
+// Run against an isolated DSH profile with a persisted multi-turn session.
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE_URL || "playwright"
 );
@@ -14,6 +14,9 @@ try {
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   await page.goto(process.env.DSH_TEST_URL);
   await page.waitForTimeout(2500);
   for (const name of ["继续", "稍后配置"]) {
@@ -60,6 +63,22 @@ try {
     await page.screenshot({ path: process.env.DSH_TEST_SCREENSHOT });
   await marks.first().click();
   await page.locator('[data-chat-turn="1"]').first().waitFor();
+  await page.getByRole("button", { name: "搜索当前会话", exact: true }).click();
+  const search = page.getByRole("searchbox", {
+    name: "搜索当前会话",
+    exact: true,
+  });
+  await search.fill(process.env.DSH_TEST_SEARCH || "needle-3");
+  const result = page.locator(".dsh-navx-result");
+  await result.first().waitFor();
+  assert.ok((await result.count()) >= 1);
+  const favorite = result
+    .first()
+    .getByRole("button", { name: "收藏第 3 轮", exact: true });
+  if (await favorite.count()) await favorite.click();
+  await page
+    .getByRole("button", { name: "关闭搜索与收藏", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "时间线只显示收藏轮次", exact: true })
     .click();
@@ -92,13 +111,25 @@ try {
   );
   await spacing.press("ArrowLeft");
   await page.waitForTimeout(300);
-  const right = page.getByRole("switch").nth(1);
+  const card = page.locator(".dsh-navx-settingsCard");
+  const right = card.getByRole("switch").nth(1);
   await right.click();
-  await page.waitForTimeout(400);
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".dsh-navx-rail")
+        ?.getAttribute("data-dsh-navigation-side") === "right",
+  );
   assert.equal(await rail.getAttribute("data-dsh-navigation-side"), "right");
   assert.ok((await rail.boundingBox()).x > 1200);
   await right.click();
-  const enabled = page.getByRole("switch").first();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".dsh-navx-rail")
+        ?.getAttribute("data-dsh-navigation-side") === "left",
+  );
+  const enabled = card.getByRole("switch").first();
   await enabled.click();
   await page.waitForTimeout(400);
   assert.equal(await rail.count(), 0);
@@ -107,9 +138,22 @@ try {
   await rail.waitFor();
   assert.equal(await rail.count(), 1);
   assert.equal(await rail.getAttribute("data-dsh-navigation-side"), "left");
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
+  await page.getByRole("button", { name: "搜索当前会话", exact: true }).click();
+  await search.fill(process.env.DSH_TEST_SEARCH || "needle-3");
+  await result.first().waitFor();
+  await result
+    .first()
+    .getByRole("button", { name: "从第 3 轮分支", exact: true })
+    .click();
+  await page.waitForFunction(
+    () => document.querySelectorAll(".dsh-navx-rail button").length === 3,
+  );
+  await page.locator(".dsh-navx-rail button").first().waitFor();
+  assert.equal(await page.locator(".dsh-navx-rail button").count(), 3);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: rc7 rail appearance, left placement, hover gradient and preview, cold-turn jump, favorite filtering; no page errors.",
+    "PASS: rail geometry, preview, cold-turn jump, history search, favorites, settings and three-turn fork; no page or console errors.",
   );
 } finally {
   await browser.close();

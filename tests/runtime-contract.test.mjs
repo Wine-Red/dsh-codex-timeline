@@ -329,3 +329,52 @@ test("isolates an unavailable optional slot without blocking the other", async (
     ),
   );
 });
+
+test("delayed setting acknowledgements preserve newer pending edits", async () => {
+  const requests = [];
+  const response = (value) => ({
+    ok: true,
+    json: async () => ({ ok: true, value }),
+  });
+  const plugin = clientPlugin({
+    ...browserContext(),
+    fetch: (_url, options) => {
+      if (!options) return Promise.resolve(response({}));
+      return new Promise((resolve) =>
+        requests.push({ resolve, patch: JSON.parse(options.body).patch }),
+      );
+    },
+  });
+  let preferences;
+  plugin.apply({
+    locale: { register: () => () => undefined },
+    logger: { error: assert.fail },
+    effect: (install) => install(),
+    slots: {
+      inject: (_name, install) => install(),
+      register: (spec) => {
+        if (spec.name === "settings.plugins.tab")
+          preferences = spec.inject().preferences;
+        return () => undefined;
+      },
+    },
+    sessions: {},
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  preferences.set("side", "right");
+  preferences.set("side", "left");
+  preferences.set("enabled", false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(requests[0].patch, { side: "right" });
+  requests[0].resolve(response({ side: "right", enabled: true }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(preferences.getSnapshot().side, "left");
+  assert.equal(preferences.getSnapshot().enabled, false);
+  requests[1].resolve(response({ side: "left", enabled: true }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(preferences.getSnapshot().enabled, false);
+  requests[2].resolve(response({ side: "left", enabled: false }));
+  await preferences.writeQueue;
+  assert.equal(preferences.getSnapshot().side, "left");
+  assert.equal(preferences.getSnapshot().enabled, false);
+});

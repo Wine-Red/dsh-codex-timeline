@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.4 - 2026-09-29
+
+- Support DSH `0.2.0-rc.1` while retaining the `0.1.7-rc.1` / `0.1.7-rc.2` peer ranges. Build and validate against the new host packages without installing host cores as production dependencies.
+- Read the current `surfaceOp.startSeq` / `endSeq` replacement boundaries, so superseded answers are excluded from history search and branch anchors follow the replacement. Preserve legacy boundary support.
+- Keep newer pending layout and enable-switch edits when an earlier settings save completes, preventing delayed acknowledgements from moving the rail back or re-enabling it.
+- Refresh both language guides, installer checks, and compatibility metadata for the published release.
+
+## 0.6.3 - 2026-09-25
+
+- Support DSH `0.1.7-rc.2` and declare host packages as optional peers instead of production dependencies.
+
 ## 0.6.2
 
 - Adapt the DSH 0.1.7-rc.1 virtualized rail: restore marker appearance, hover previews, layout preferences and favorite filtering.

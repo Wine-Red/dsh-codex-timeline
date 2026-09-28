@@ -593,8 +593,8 @@ export function currentSurfaceSeqs(events) {
       nodes.push(event.seq);
       continue;
     }
-    const startIdx = nodes.indexOf(op.start);
-    const endIdx = nodes.indexOf(op.end);
+    const startIdx = nodes.indexOf(op.startSeq ?? op.start);
+    const endIdx = nodes.indexOf(op.endSeq ?? op.end);
     if (startIdx >= 0 && endIdx >= startIdx) {
       nodes.splice(startIdx, endIdx - startIdx + 1, event.seq);
     }

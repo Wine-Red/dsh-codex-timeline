@@ -4,7 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$supportedVersions = @('0.1.7-rc.1', '0.1.7-rc.2')
+$supportedVersions = @('0.1.7-rc.1', '0.1.7-rc.2', '0.2.0-rc.1')
 $dshCommand = Get-Command dsh -ErrorAction Stop
 $actualVersion = (& $dshCommand.Source --version).Trim()
 

@@ -32,7 +32,7 @@ try {
 
 if (manifest.name !== "dsh-codex-timeline") fail("unexpected package name");
 if (manifest.private === true) fail("package is private");
-if (manifest.version !== "0.6.3") fail("unexpected release version");
+if (manifest.version !== "0.6.4") fail("unexpected release version");
 if (manifest.dsh?.bundle?.patch !== "./cordis.patch.yml") {
   fail("missing dsh.bundle.patch");
 }
@@ -45,13 +45,13 @@ if (
   fail("bundle must enhance without replacing Conversation");
 }
 if (
-  compatibility.dsh?.version !== "0.1.7-rc.1" ||
+  compatibility.dsh?.version !== "0.2.0-rc.1" ||
   compatibility.adapter?.mode !== "official-navigation-enhancer" ||
   compatibility.adapter?.officialNavigation !== "TurnNavigator" ||
   manifest.dshCodexTimeline?.compatibilityMode !==
     "official-navigation-enhancer"
 ) {
-  fail("rc.1 official-navigation compatibility metadata is stale");
+  fail("0.2.0-rc.1 official-navigation compatibility metadata is stale");
 }
 if (
   !client.startsWith(

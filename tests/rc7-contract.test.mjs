@@ -155,3 +155,39 @@ test("rc7 packed streams preserve projected metrics without assistant/chunk even
   assert.equal(items[0].inputTokens, 120);
   assert.equal(items[0].outputTokens, 50);
 });
+
+test("DSH 0.2 replacement ranges hide superseded answers in source and shipped routes", async () => {
+  const replaced = [
+    ...events.slice(0, 4),
+    {
+      seq: 4,
+      time: 2400,
+      type: "assistant/message",
+      surfaceOp: { op: "replace", startSeq: 3, endSeq: 3 },
+      data: {
+        turn: 1,
+        step: 0,
+        message: { content: [{ type: "text", text: "replacement answer" }] },
+        stream: [],
+      },
+    },
+    { ...events[4], seq: 5 },
+  ];
+  const projected = buildTurnIndex(replaced);
+  assert.equal(projected.items[0].answer, "replacement answer");
+  assert.equal(projected.items[0].branchSeq, 4);
+  const call = route({
+    sessions: { get: () => ({ snapshotEvents: () => replaced }) },
+  });
+  const old = await call(
+    "/codex-timeline/search?sessionId=compacted&q=needle%20answer",
+  );
+  assert.equal(old.status, 200);
+  assert.deepEqual(old.items, []);
+  const current = await call(
+    "/codex-timeline/search?sessionId=compacted&q=replacement",
+  );
+  assert.equal(current.status, 200);
+  assert.equal(current.items[0].answer, "replacement answer");
+  assert.equal(current.items[0].branchSeq, 4);
+});

@@ -1,6 +1,6 @@
 {
   "name": "dsh-codex-timeline",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Search, favorites, branching, and personalization for the official DeepSeek Harness turn navigator",
   "homepage": "https://github.com/Wine-Red/dsh-codex-timeline#readme",
   "repository": {
@@ -48,10 +48,11 @@
     }
   },
   "dshCodexTimeline": {
-    "verifiedDshVersion": "0.1.7-rc.1",
+    "verifiedDshVersion": "0.2.0-rc.1",
     "verifiedDshVersions": [
       "0.1.7-rc.1",
-      "0.1.7-rc.2"
+      "0.1.7-rc.2",
+      "0.2.0-rc.1"
     ],
     "insertsRow": "codex-timeline",
     "compatibilityMode": "official-navigation-enhancer"
@@ -96,15 +97,15 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-api-session-controller": "0.1.7-rc.1 || 0.1.7-rc.2",
-    "@deepseek-ai/dsh-client-locale": "0.1.7-rc.1 || 0.1.7-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.1.7-rc.1 || 0.1.7-rc.2",
-    "@deepseek-ai/dsh-client-ui-settings": "0.1.7-rc.1 || 0.1.7-rc.2",
-    "@deepseek-ai/dsh-invariants": "0.1.7-rc.1 || 0.1.7-rc.2",
+    "@deepseek-ai/dsh-api-session-controller": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1",
+    "@deepseek-ai/dsh-invariants": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1",
     "react": "18.3.1",
-    "@deepseek-ai/dsh-settings": "0.1.7-rc.1 || 0.1.7-rc.2",
+    "@deepseek-ai/dsh-settings": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1",
     "@deepseek-ai/schemastery": "3.18.4",
-    "@deepseek-ai/dsh-llm": "0.1.7-rc.1 || 0.1.7-rc.2"
+    "@deepseek-ai/dsh-llm": "0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-api-session-controller": {
@@ -140,9 +141,9 @@
   },
   "devDependencies": {
     "prettier": "3.6.2",
-    "@deepseek-ai/dsh-settings": "0.1.7-rc.1",
+    "@deepseek-ai/dsh-settings": "0.2.0-rc.1",
     "@deepseek-ai/schemastery": "3.18.4",
-    "@deepseek-ai/dsh-llm": "0.1.7-rc.1"
+    "@deepseek-ai/dsh-llm": "0.2.0-rc.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": []
